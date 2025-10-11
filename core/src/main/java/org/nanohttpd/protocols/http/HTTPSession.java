@@ -158,6 +158,7 @@ public class HTTPSession implements IHTTPSession {
                 uri = NanoHTTPD.decodePercent(uri.substring(0, qmi));
             } else {
                 uri = NanoHTTPD.decodePercent(uri);
+                this.queryParameterString = "";
             }
 
             // If there's another token, its protocol version,
