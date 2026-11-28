@@ -1,19 +1,17 @@
 ## NanoHTTPD – a tiny web server in Java
 
-*NanoHTTPD* is a light-weight HTTP server designed for embedding in other applications, released under a Modified BSD licence.
+*NanoHTTPD* is a light-weight HTTP server designed for embedding in other applications, released under a Modified BSD licence. As the current version which is maintained on 
+github ((https://github.com/NanoHttpd/nanohttpd)) has no updates since July 2019, this version is developed on the https://github.com/hervegirod/nanohttpd github repo.
 
-It is being developed at Github and uses Apache Maven for builds & unit testing:
+Additionally, is has several improvements on the github reference version, such as:
+- Emit more specific error message if a temp file can not be deleted
+- Add a configuration class which allows to configure if temporary files are created and how much time to wait before delete the temporary files
 
- * Build status: [![Build Status](https://api.travis-ci.org/NanoHttpd/nanohttpd.png)](https://travis-ci.org/NanoHttpd/nanohttpd)
- * Coverage Status: [![Coverage Status](https://coveralls.io/repos/NanoHttpd/nanohttpd/badge.svg)](https://coveralls.io/r/NanoHttpd/nanohttpd)
- * Current central released version: [![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.nanohttpd/nanohttpd/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.nanohttpd/nanohttpd)
+## Changes
+See [CHANGES.md](CHANGES.md)
 
-## Changes from 2.3.1
-## 2.3.1.1
- * replace the getHostName in the HTTPSession code because it could lead to huge latency
- * Fix a bug in the library where the uriResource would be null in some cases if the address is incorrectly set by the client of the library
-
-Note: the jars are still tagged 2.3.1 even if the version is 2.3.1.1
+## Fork updates
+See [FORKUPPDATES.md](FORKUPPDATES.md) to see an overview of the updates and improvements added for the fork.
 
 ## Quickstart
 
@@ -45,11 +43,9 @@ Edit `src/main/java/com/example/App.java` and replace it with:
     import java.io.IOException;
     import java.util.Map;
     
-    import fi.iki.elonen.NanoHTTPD;
-    // NOTE: If you're using NanoHTTPD >= 3.0.0 the namespace is different,
-    //       instead of the above import use the following:
-	// import org.nanohttpd.NanoHTTPD;
-    
+    import org.nanohttpd.protocol.http.NanoHTTPD;
+    import org.nanohttpd.protocol.http.IHTTPSession;
+
     public class App extends NanoHTTPD {
     
         public App() throws IOException {
@@ -154,94 +150,7 @@ NanoHTTPD project currently consist of four parts:
 * `--cors="http://appOne.company.com, http://appTwo.company.com"`: note the double quotes so that the two URLs are considered part of a single argument.
 
 ## Maven dependencies
-
-NanoHTTPD is a Maven based project and deployed to central. Most development environments have means to access the central repository. The coordinates to use in Maven are: 
-
-	<dependencies>
-		<dependency>
-			<groupId>org.nanohttpd</groupId> <!-- <groupId>com.nanohttpd</groupId> for 2.1.0 and earlier -->
-			<artifactId>nanohttpd</artifactId>
-			<version>CURRENT_VERSION</version>
-		</dependency>
-	</dependencies>
-
-(Replace `CURRENT_VERSION` with whatever is reported latest at <http://nanohttpd.org/>.)
-
-The coordinates for your development environment should correspond to these. When looking for an older version take care because we switched groupId from *com.nanohttpd* to *org.nanohttpd* in mid 2015.
-
-Next it depends what you are using NanoHTTPD for, there are three main usages.
-
-## Gradle dependencies
-
-In gradle you can use NanoHTTPD the same way because gradle accesses the same central repository:
-
-	dependencies {
-		runtime(
-			[group: 'org.nanohttpd', name: 'nanohttpd', version: 'CURRENT_VERSION'],
-		)
-	}
-
-(Replace `CURRENT_VERSION` with whatever is reported latest at <http://nanohttpd.org/>.)
-
-Just replace the name with the artifact id of the module you want to use and gradle will find it for you. 
-
-### Develop your own specialized HTTP service
-
-For a specialized HTTP (HTTPS) service you can use the module with artifactId *nanohttpd*.
-
-		<dependency>
-			<groupId>org.nanohttpd</groupId> <!-- <groupId>com.nanohttpd</groupId> for 2.1.0 and earlier -->
-			<artifactId>nanohttpd</artifactId>
-			<version>CURRENT_VERSION</version>
-		</dependency>
-		
-Here you write your own subclass of *org.nanohttpd.NanoHTTPD* to configure and to serve the requests.
-  
-### Develop a websocket based service    
-
-For a specialized websocket service you can use the module with artifactId *nanohttpd-websocket*.
-
-		<dependency>
-			<groupId>org.nanohttpd</groupId> <!-- <groupId>com.nanohttpd</groupId> for 2.1.0 and earlier -->
-			<artifactId>nanohttpd-websocket</artifactId>
-			<version>CURRENT_VERSION</version>
-		</dependency>
-
-Here you write your own subclass of *org.nanohttpd.NanoWebSocketServer* to configure and to serve the websocket requests. A small standard echo example is included as *org.nanohttpd.samples.echo.DebugWebSocketServer*. You can use it as a starting point to implement your own services.
-
-### Develop a custom HTTP file server    
-
-For a more classic approach, perhaps to just create a HTTP server serving mostly service files from your disk, you can use the module with artifactId *nanohttpd-webserver*.
-
-		<dependency>
-			<groupId>org.nanohttpd</groupId>
-			<artifactId>nanohttpd-webserver</artifactId>
-			<version>CURRENT_VERSION</version>
-		</dependency>
-
-The included class *org.nanohttpd.SimpleWebServer* is intended to be used as a starting point for your own implementation but it also can be used as is. Starting the class as is will start a HTTP server on port 8080 and publishing the current directory.
-
-### Living on the edge
-
-The latest Github master version can be fetched through sonatype.org:
-
-	<dependencies>
-		<dependency>
-			<artifactId>nanohttpd</artifactId>
-			<groupId>org.nanohttpd</groupId>
-			<version>XXXXX-SNAPSHOT</version>
-		</dependency>
-	</dependencies>
-	...
-	<repositories>
-		<repository>
-			<id>sonatype-snapshots</id>
-			<url>https://oss.sonatype.org/content/repositories/snapshots</url>
-			<snapshots>
-				<enabled>true</enabled>
-			</snapshots>
-		</repository>
-	</repositories>
+For the moment this fork does not use Maven.
 
 ### generating an self signed SSL certificate
 
