@@ -4,6 +4,7 @@
     <configuration>
         <data xmlns="http://www.netbeans.org/ns/j2se-project/3">
             <name>nanohttpd</name>
+            <explicit-platform explicit-source-supported="true"/>
             <source-roots>
                 <root id="src.core.dir" name="core"/>
                 <root id="src.nanolets.dir" name="nanolets"/>
