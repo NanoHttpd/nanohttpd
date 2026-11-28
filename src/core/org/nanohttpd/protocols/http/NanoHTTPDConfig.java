@@ -1,11 +1,6 @@
-package fi.iki.elonen;
-
 /*
- * #%L
- * NanoHttpd-Webserver
- * %%
- * Copyright (C) 2012 - 2015 nanohttpd
- * %%
+ * NanoHttpd-Core
+ * Copyright (C) 2026 herve Girod
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
  * 
@@ -30,22 +25,49 @@ package fi.iki.elonen;
  * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
  * OF THE POSSIBILITY OF SUCH DAMAGE.
- * #L%
  */
-
-import java.io.File;
-import java.util.Map;
-
-import fi.iki.elonen.NanoHTTPD.IHTTPSession;
+package org.nanohttpd.protocols.http;
 
 /**
- * @author Paul S. Hawke (paul.hawke@gmail.com) On: 9/14/13 at 8:09 AM
+ * The NanoHttpd configuration.
+ *
+ * @since 2.3.2
  */
-public interface WebServerPlugin {
+public class NanoHTTPDConfig {
+   private static NanoHTTPDConfig config = null;
+   private int tempfileWriteWaitTime = -1;
+   private boolean writeOnTempFile = true;
 
-    boolean canServeUri(String uri, File rootDir);
+   private NanoHTTPDConfig() {
+   }
 
-    void initialize(Map<String, String> commandLineOptions);
-
-    NanoHTTPD.Response serveFile(String uri, Map<String, String> headers, IHTTPSession session, File file, String mimeType);
+   public static NanoHTTPDConfig getInstance() {
+      if (config == null) {
+         config = new NanoHTTPDConfig();
+      }
+      return config;
+   }
+   
+   public void setTempfileWriteWaitTime(int time) {
+      this.tempfileWriteWaitTime = time;
+   }
+   
+   public static int getTempfileWriteWaitTime() {
+      getInstance();
+      return config.tempfileWriteWaitTime;
+   }
+   
+   public static boolean hasTempfileWriteWaitTime() {
+      getInstance();
+      return config.writeOnTempFile && config.tempfileWriteWaitTime > 0;
+   }   
+   
+   public void setWriteOnTempFile(boolean write) {
+      this.writeOnTempFile = write;
+   }
+   
+   public static boolean isWritingOnTempFile() {
+      getInstance();
+      return config.writeOnTempFile;
+   }      
 }

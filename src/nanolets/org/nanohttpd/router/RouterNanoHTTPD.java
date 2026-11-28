@@ -1,25 +1,26 @@
-package fi.iki.elonen.router;
+package org.nanohttpd.router;
 
 /*
  * #%L
  * NanoHttpd-Samples
  * %%
  * Copyright (C) 2012 - 2015 nanohttpd
+ * Copyright (C) 2026 Herve Girod
  * %%
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
- *
+ * 
  * 1. Redistributions of source code must retain the above copyright notice, this
  *    list of conditions and the following disclaimer.
- *
+ * 
  * 2. Redistributions in binary form must reproduce the above copyright notice,
  *    this list of conditions and the following disclaimer in the documentation
  *    and/or other materials provided with the distribution.
- *
+ * 
  * 3. Neither the name of the nanohttpd nor the names of its contributors
  *    may be used to endorse or promote products derived from this software without
  *    specific prior written permission.
- *
+ * 
  * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
  * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
  * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
@@ -40,7 +41,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -51,13 +51,16 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import fi.iki.elonen.NanoHTTPD;
-import fi.iki.elonen.NanoHTTPD.Response.IStatus;
-import fi.iki.elonen.NanoHTTPD.Response.Status;
+import org.nanohttpd.protocols.http.IHTTPSession;
+import org.nanohttpd.protocols.http.NanoHTTPD;
+import org.nanohttpd.protocols.http.response.IStatus;
+import org.nanohttpd.protocols.http.response.Response;
+import org.nanohttpd.protocols.http.response.Status;
 
 /**
  * @author vnnv
  * @author ritchieGitHub
+ * @version 2.3.2
  */
 public class RouterNanoHTTPD extends NanoHTTPD {
 
@@ -80,8 +83,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
    }
 
    /**
-    * General nanolet to inherit from if you provide stream data, only chucked
-    * responses will be generated.
+    * General nanolet to inherit from if you provide stream data, only chucked responses will be generated.
     */
    public static abstract class DefaultStreamHandler implements UriResponder {
 
@@ -91,39 +93,45 @@ public class RouterNanoHTTPD extends NanoHTTPD {
 
       public abstract InputStream getData();
 
+      @Override
       public Response get(UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
-         return NanoHTTPD.newChunkedResponse(getStatus(), getMimeType(), getData());
+         return Response.newChunkedResponse(getStatus(), getMimeType(), getData());
       }
 
+      @Override
       public Response post(UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
          return get(uriResource, urlParams, session);
       }
 
+      @Override
       public Response put(UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
          return get(uriResource, urlParams, session);
       }
 
+      @Override
       public Response delete(UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
          return get(uriResource, urlParams, session);
       }
 
+      @Override
       public Response other(String method, UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
          return get(uriResource, urlParams, session);
       }
    }
 
    /**
-    * General nanolet to inherit from if you provide text or html data, only
-    * fixed size responses will be generated.
+    * General nanolet to inherit from if you provide text or html data, only fixed size responses will be generated.
     */
    public static abstract class DefaultHandler extends DefaultStreamHandler {
 
       public abstract String getText();
 
+      @Override
       public abstract IStatus getStatus();
 
+      @Override
       public Response get(UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
-         return NanoHTTPD.newFixedLengthResponse(getStatus(), getMimeType(), getText());
+         return Response.newFixedLengthResponse(getStatus(), getMimeType(), getText());
       }
 
       @Override
@@ -152,13 +160,14 @@ public class RouterNanoHTTPD extends NanoHTTPD {
          return Status.OK;
       }
 
+      @Override
       public Response get(UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
          StringBuilder text = new StringBuilder("<html><body>");
          text.append("<h1>Url: ");
          text.append(session.getUri());
          text.append("</h1><br>");
          Map<String, String> queryParams = session.getParms();
-         if (queryParams.size() > 0) {
+         if (!queryParams.isEmpty()) {
             for (Map.Entry<String, String> entry : queryParams.entrySet()) {
                String key = entry.getKey();
                String value = entry.getValue();
@@ -171,7 +180,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
          } else {
             text.append("<p>no params in url</p><br>");
          }
-         return NanoHTTPD.newFixedLengthResponse(getStatus(), getMimeType(), text.toString());
+         return Response.newFixedLengthResponse(getStatus(), getMimeType(), text.toString());
       }
    }
 
@@ -182,7 +191,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
 
       private static String[] getPathArray(String uri) {
          String array[] = uri.split("/");
-         ArrayList<String> pathArray = new ArrayList<String>();
+         ArrayList<String> pathArray = new ArrayList<>();
 
          for (String s : array) {
             if (s.length() > 0) {
@@ -190,7 +199,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
             }
          }
 
-         return pathArray.toArray(new String[] {});
+         return pathArray.toArray(new String[]{});
 
       }
 
@@ -209,6 +218,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
          return Status.OK;
       }
 
+      @Override
       public Response get(UriResource uriResource, Map<String, String> urlParams, IHTTPSession session) {
          String baseUri = uriResource.getUri();
          String realUri = normalizeUri(session.getUri());
@@ -232,9 +242,9 @@ public class RouterNanoHTTPD extends NanoHTTPD {
             return new Error404UriHandler().get(uriResource, urlParams, session);
          } else {
             try {
-               return NanoHTTPD.newChunkedResponse(getStatus(), getMimeTypeForFile(fileOrdirectory.getName()), fileToInputStream(fileOrdirectory));
+               return Response.newChunkedResponse(getStatus(), getMimeTypeForFile(fileOrdirectory.getName()), fileToInputStream(fileOrdirectory));
             } catch (IOException ioe) {
-               return NanoHTTPD.newFixedLengthResponse(NanoHTTPD.Response.Status.REQUEST_TIMEOUT, "text/plain", null);
+               return Response.newFixedLengthResponse(Status.REQUEST_TIMEOUT, "text/plain", (String) null);
             }
          }
       }
@@ -249,6 +259,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
     */
    public static class Error404UriHandler extends DefaultHandler {
 
+      @Override
       public String getText() {
          return "<html><body><h3>Error 404: the requested page doesn't exist.</h3></body></html>";
       }
@@ -269,6 +280,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
     */
    public static class IndexHandler extends DefaultHandler {
 
+      @Override
       public String getText() {
          return "<html><body><h2>Hello world!</h3></body></html>";
       }
@@ -287,6 +299,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
 
    public static class NotImplementedHandler extends DefaultHandler {
 
+      @Override
       public String getText() {
          return "<html><body><h2>The uri is mapped in the router, but no handler is specified. <br> Status: Not implemented!</h3></body></html>";
       }
@@ -322,7 +335,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
 
       private static final String PARAM_MATCHER = "([A-Za-z0-9\\-\\._~:/?#\\[\\]@!\\$&'\\(\\)\\*\\+,;=\\s]+)";
 
-      private static final Map<String, String> EMPTY = Collections.unmodifiableMap(new HashMap<String, String>());
+      private static final Map<String, String> EMPTY = Collections.unmodifiableMap(new HashMap<>());
 
       private final String uri;
 
@@ -334,7 +347,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
 
       private final Object[] initParameter;
 
-      private final List<String> uriParams = new ArrayList<String>();
+      private final List<String> uriParams = new ArrayList<>();
 
       public UriResource(String uri, int priority, Class<?> handler, Object... initParameter) {
          this(uri, handler, initParameter);
@@ -364,8 +377,8 @@ public class RouterNanoHTTPD extends NanoHTTPD {
          while (matcher.find(start)) {
             uriParams.add(patternUri.substring(matcher.start() + 1, matcher.end()));
             patternUri = new StringBuilder(patternUri.substring(0, matcher.start()))//
-               .append(PARAM_MATCHER)//
-               .append(patternUri.substring(matcher.end())).toString();
+                    .append(PARAM_MATCHER)//
+                    .append(patternUri.substring(matcher.end())).toString();
             start = matcher.start() + PARAM_MATCHER.length();
             matcher = PARAM_PATTERN.matcher(patternUri);
          }
@@ -392,27 +405,27 @@ public class RouterNanoHTTPD extends NanoHTTPD {
                         return responder.other(session.getMethod().toString(), this, urlParams, session);
                   }
                } else {
-                  return NanoHTTPD.newFixedLengthResponse(Status.OK, "text/plain", //
-                     new StringBuilder("Return: ")//
-                        .append(handler.getCanonicalName())//
-                        .append(".toString() -> ")//
-                        .append(object)//
-                        .toString());
+                  return Response.newFixedLengthResponse(Status.OK, "text/plain", //
+                          new StringBuilder("Return: ")//
+                                  .append(handler.getCanonicalName())//
+                                  .append(".toString() -> ")//
+                                  .append(object)//
+                                  .toString());
                }
             } catch (Exception e) {
                error = "Error: " + e.getClass().getName() + " : " + e.getMessage();
                LOG.log(Level.SEVERE, error, e);
             }
          }
-         return NanoHTTPD.newFixedLengthResponse(Status.INTERNAL_ERROR, "text/plain", error);
+         return Response.newFixedLengthResponse(Status.INTERNAL_ERROR, "text/plain", error);
       }
 
       @Override
       public String toString() {
          return new StringBuilder("UrlResource{uri='").append((uri == null ? "/" : uri))//
-            .append("', urlParts=").append(uriParams)//
-            .append('}')//
-            .toString();
+                 .append("', urlParts=").append(uriParams)//
+                 .append('}')//
+                 .toString();
       }
 
       public String getUri() {
@@ -434,8 +447,8 @@ public class RouterNanoHTTPD extends NanoHTTPD {
       public Map<String, String> match(String url) {
          Matcher matcher = uriPattern.matcher(url);
          if (matcher.matches()) {
-            if (uriParams.size() > 0) {
-               Map<String, String> result = new HashMap<String, String>();
+            if (!uriParams.isEmpty()) {
+               Map<String, String> result = new HashMap<>();
                for (int i = 1; i <= matcher.groupCount(); i++) {
                   result.put(uriParams.get(i - 1), matcher.group(i));
                }
@@ -499,6 +512,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
          }
       }
 
+      @Override
       public void removeRoute(String url) {
          String uriToDelete = normalizeUri(url);
          Iterator<UriResource> iter = mappings.iterator();
@@ -529,7 +543,7 @@ public class RouterNanoHTTPD extends NanoHTTPD {
       @Override
       public void addRoute(String url, int priority, Class<?> handler, Object... initParameter) {
          if (url != null) {
-            UriResource resource = null;
+            UriResource resource;
             if (handler != null) {
                resource = new UriResource(url, handler, initParameter);
             } else {
@@ -550,15 +564,17 @@ public class RouterNanoHTTPD extends NanoHTTPD {
 
    public static class DefaultRoutePrioritizer extends BaseRoutePrioritizer {
 
+      @Override
       protected Collection<UriResource> newMappingCollection() {
-         return new PriorityQueue<UriResource>();
+         return new PriorityQueue<>();
       }
    }
 
    public static class InsertionOrderRoutePrioritizer extends BaseRoutePrioritizer {
 
+      @Override
       protected Collection<UriResource> newMappingCollection() {
-         return new ArrayList<UriResource>();
+         return new ArrayList<>();
       }
    }
 
@@ -573,12 +589,11 @@ public class RouterNanoHTTPD extends NanoHTTPD {
       }
 
       /**
-       * Search in the mappings if the given url matches some of the rules If
-       * there are more than one marches returns the rule with less parameters
-       * e.g. mapping 1 = /user/:id mapping 2 = /user/help if the incoming uri
-       * is www.example.com/user/help - mapping 2 is returned if the incoming
-       * uri is www.example.com/user/3232 - mapping 1 is returned
+       * Search in the mappings if the given url matches some of the rules If there are more than one marches returns the rule with less parameters
+       * e.g.mapping 1 = /user/:id mapping 2 = /user/help if the incoming uri is www.example.com/user/help - mapping 2 is returned if the incoming uri
+       * is www.example.com/user/3232 - mapping 1 is returned
        *
+       * @param session
        * @param url
        * @return
        */

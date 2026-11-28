@@ -1,11 +1,10 @@
-package fi.iki.elonen.util;
+package org.nanohttpd.protocols.http.tempfiles;
 
 /*
- * #%L
- * NanoHttpd-Webserver
- * %%
- * Copyright (C) 2012 - 2015 nanohttpd
- * %%
+ * NanoHttpd-Core
+ * Copyright (C) 2012 - 2016 nanohttpd
+ * Copyright (C) 2026 Herve Girod
+ *
  * Redistribution and use in source and binary forms, with or without modification,
  * are permitted provided that the following conditions are met:
  * 
@@ -30,46 +29,24 @@ package fi.iki.elonen.util;
  * LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
  * OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
  * OF THE POSSIBILITY OF SUCH DAMAGE.
- * #L%
  */
+import java.io.FileOutputStream;
 
-import java.io.IOException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
+/**
+ * A temp file.
+ * 
+ * Temp files are responsible for managing the actual temporary storage and cleaning themselves up when no longer needed.
+ */
+public interface ITempFile {
+   public void delete() throws Exception;
 
-import fi.iki.elonen.NanoHTTPD;
+   public String getName();
 
-public class ServerRunner {
+   public FileOutputStream open() throws Exception;
+   
+   public boolean close();   
 
-    /**
-     * logger to log to.
-     */
-    private static final Logger LOG = Logger.getLogger(ServerRunner.class.getName());
+   public FileOutputStream getOutputStream();
 
-    public static void executeInstance(NanoHTTPD server) {
-        try {
-            server.start(NanoHTTPD.SOCKET_READ_TIMEOUT, false);
-        } catch (IOException ioe) {
-            System.err.println("Couldn't start server:\n" + ioe);
-            System.exit(-1);
-        }
-
-        System.out.println("Server started, Hit Enter to stop.\n");
-
-        try {
-            System.in.read();
-        } catch (Throwable ignored) {
-        }
-
-        server.stop();
-        System.out.println("Server stopped.\n");
-    }
-
-    public static <T extends NanoHTTPD> void run(Class<T> serverClass) {
-        try {
-            executeInstance(serverClass.newInstance());
-        } catch (Exception e) {
-            ServerRunner.LOG.log(Level.SEVERE, "Cound nor create server", e);
-        }
-    }
+   public boolean isClosed();
 }
